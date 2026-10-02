@@ -12,6 +12,7 @@ PASS iff:
         Display the kinetic super:
         "<SUPER TEXT>"
         <a position line from the template or the presets table>
+  - the safe-zone sentence (all text inside the central band of the frame) is present;
   - the LAST block uses the back-to-original position line;
   - timestamps ascend and adjacent blocks share their boundary.
 
@@ -37,6 +38,8 @@ CAM_ONLY_RE = re.compile(
 POS_PREFIX = r"(?:Instantly snap|Whip|Keep) the camera "
 HOOK_LINE = "Keep the camera in the original position and framing, completely still."
 STATIC_LINE = "Keep the camera locked in the same position, completely still."
+# the safe-zone sentence added to the typography paragraph on 2026-10-02 (text stays in the central band)
+SAFE_ZONE_MARK = "central band of the frame"
 
 
 def fail(msg: str):
@@ -71,6 +74,11 @@ def main():
     final_line = next((l for l in allowed if "back to the original camera position" in l), None)
     if not final_line:
         sys.exit("could not find the back-to-original position line in SKILL.md")
+
+    safe_zone = SAFE_ZONE_MARK in template
+    if safe_zone and SAFE_ZONE_MARK not in delivered:
+        fail("the safe-zone sentence is missing from the typography paragraph (keep all on-screen text inside the "
+             f"{SAFE_ZONE_MARK}, clear of the top, bottom and right edges): the supers can land under the app interface")
 
     if not delivered.startswith(t_head):
         for i, (a, b) in enumerate(zip(t_head.split("\n"), delivered.split("\n")), 1):
@@ -131,6 +139,8 @@ def main():
     whips = len(blocks) - (1 if hook else 0) - len(statics)
     texts = sum(1 for b in blocks if b[2] is not None)
     print("PASS: template intact outside mutable zones")
+    print("safe zone: sentence present in the typography paragraph" if safe_zone
+          else "WARNING: the template in SKILL.md carries no safe-zone sentence")
     print(f"blocks: {len(blocks)}{' (incl. opening hook super)' if hook else ''}"
           f"{f' ({len(statics)} static-super)' if statics else ''} "
           f"-> {whips} camera moves / {texts} text beats (each layer has its own density rule)")

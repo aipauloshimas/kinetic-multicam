@@ -13,6 +13,7 @@ You film a single clip on a single camera. The skill finds the beats of your spe
 4. It suggests **4–6 timeline blocks** on those beats (boundaries land on phrase starts, inside breaths, never mid-word) and drafts the supers — verbatim crops of the key words you actually say in each block, in your spoken language.
 5. You confirm or adjust the timestamps, the super texts and the camera positions (tight close-up, left orbit, higher crane, wide room reveal, back to the original framing — with presets to swap any of them; every position must contrast with the source framing and its neighbors, and positions that match the phrase's meaning win). You can also opt into a frame-1 hook super over the opening hold.
 6. It fills the frozen template, self-checks it (`scripts/verify_prompt.py`) and saves a ready-to-paste prompt. Upload your clip into Seedance 2.0 Fast, select it as the source footage, paste, generate.
+7. When the generation comes back, `scripts/qa_result.py` checks it against your source and the prompt: the length (and a clip that ends mid-word), whether each whip happened, whether your original audio survived, the resolution and a held first frame. Whatever misbehaved goes into `data/defect-ledger.md`, with the date.
 
 ## Prerequisites (free and local, no API keys)
 **You don't need to figure this out yourself.** On first run the skill checks everything for you (`scripts/check_env.py`): it reports what's missing, explains what each piece is FOR, shows the exact install command for your OS — and asks your permission before installing anything.
@@ -41,11 +42,15 @@ Then open Claude Code, drop in your clip and say: **"make the kinetic multicam p
 ## The template
 The prompt template is frozen on purpose — its strict preservation rules ("preserve the person's face, identity... do not replace, redesign, or hallucinate any part of the scene") are what keep your identity, room and voice locked while the camera snaps and the supers animate. The skill only ever fills the `[Xs]` timestamps and the `"[TEXT]"` supers and, if you ask, swaps the camera position descriptions. Everything else ships exactly as written.
 
+Since 2026-10-02 the typography paragraph also asks the model to keep all on-screen text inside the central band of the frame, with clear margins at the top, the bottom and the right edge, so the supers stay clear of the phone's app interface on an Instagram Reel. That sentence is not yet re-validated on a generation.
+
 ## Files
 - `SKILL.md` — the skill (workflow, the frozen template, block-placement rules, supers rules, camera presets).
 - `scripts/check_env.py` — preflight dependency check (reports what's missing and how to install it).
 - `scripts/beats.py` — local word-level transcription (Whisper) + speech-beat report + first-guess block boundaries (`--cuts N`).
 - `scripts/verify_prompt.py` — self-check: confirms a delivered prompt matches the frozen template outside the mutable zones.
+- `scripts/qa_result.py`: the check after the generation: compares the generated video with your source and the prompt (length, whips, original audio, resolution, held frames). ffmpeg only.
+- `data/defect-ledger.md`: the dated log of defects seen in real generations and the fix used for each.
 - `requirements.txt` — the single Python dependency (openai-whisper).
 
 ## License

@@ -61,12 +61,14 @@ For each block that earns one, cut the super from the words ACTUALLY SPOKEN insi
 - Deliver in ALL CAPS. Strip commas and final periods; keep "?" or "!" if spoken that way.
 - A super is a punchy callout, not a caption: never a full subtitle-style sentence, and at most one super per block — no per-word entrance timings, no animation scripting. The template's typography paragraph already carries the art direction.
 
+**Blocked-word check (before the checkpoint).** Seedance blocks profanity and some ordinary words (for example "pills"), and the supers are cut straight from the speech, so one such word can fail the whole generation after the credits are spent. Scan every proposed super, in the video's language, and flag any hit at the checkpoint next to its block. The user chooses: keep it and accept the risk, take a different crop of the words actually spoken in that block, or make the block camera-only. Never respell, mask or swap a word to get past the filter, and never change the spoken words.
+
 ## Step 3 — Present, then MANDATORY checkpoint
 
 Show the user, in this order:
 1. Two lines on how it works: the prompt freezes identity/room/audio/lip-sync; the only additions are split-second motion-blurred camera whips that lock off and kinetic supers cut from their own spoken words — that's why it looks like a premium motion-graphics edit of the same real take.
 2. Phrase table with time windows.
-3. The suggested blocks, each justified (which phrase it covers; which boundaries land in breaths) — plus the proposed super for each block, or "camera-only" where the density rule leaves the screen clean.
+3. The suggested blocks, each justified (which phrase it covers; which boundaries land in breaths) — plus the proposed super for each block, or "camera-only" where the density rule leaves the screen clean, with any blocked-word flag next to its super.
 4. The template below, still with `[Xs]` and `[TEXT]`.
 
 Then ask (AskUserQuestion; plain chat questions if unavailable) **before filling anything**:
@@ -95,9 +97,23 @@ It must print `PASS` (head/tail byte-identical to the template, every block well
 
 Deliver the finished prompt in a fenced code block. Close with usage: upload the source video into **Seedance 2.0 Fast** — the platform this template is validated on (2026-07; Omni tested worse, don't suggest it) — select it as the source footage, paste the prompt. The delivered prompt body is ALWAYS in English, whatever language the conversation or the video is in — only the supers follow the video's language.
 
+## Step 5: After the generation, measure the video, then review
+
+When the user comes back with the generated video, check it against the source before anything else:
+
+```bash
+python "<this skill's base directory>/scripts/qa_result.py" "<generated video>" --source "<source video>" --prompt "<saved prompt .txt>"
+```
+
+It measures what the prompt check cannot: the length against the source (and whether the clip ends mid-word), whether each planned whip happened (a hard cut or a missing move is reported as such) and whether the framing changed after it, whether the original audio survived, the resolution, and a held first or last frame. It cannot read the supers: look at the frames yourself for the text and its margins (on a 1080x1920 frame the text should sit between y 250 and 1500 and left of x 960). Tell the user every `FAIL` and `WARN`, one line each and in their language, before they spend more credits on a regeneration. The thresholds are starting values set on synthetic clips: when a verdict contradicts what you see in the video, trust the video and say so.
+
+Then, once per approved take, ask in one line what if anything misbehaved. Log each defect in `data/defect-ledger.md` with the date and the model, and say so. A defect becomes a permanent rule (the Do NOT list, the presets table, a check in the scripts) only if the user agrees; fill the ledger's last column when it does.
+
 ## The canonical template (FROZEN)
 
 Reproduce byte-for-byte — line breaks included. Quirks are intentional ("The Supers" capitalization, "same as original video"). If it reads odd, it stays.
+
+Template change, 2026-10-02: the typography paragraph gained one sentence, the safe zone for an Instagram Reel (the supers stay inside the central band, with clear margins at the top, the bottom and the right edge). It is not re-validated on a generation yet. If a generation ignores it or looks worse, log that in `data/defect-ledger.md`; the fallback is to add the supers as text in post, using the times and texts that `verify_prompt.py` prints.
 
 ```
 Use the uploaded video as the source. The Supers must follow the pace of the audio.
@@ -107,7 +123,7 @@ Preserve the person's face, identity, expression, clothing, body proportions, an
 
 The only changes should be rapid cinematic camera repositioning and the addition of kinetic motion graphics.
 
-Do not add traditional subtitles. Instead, create bold, high-energy kinetic supers that visually reinforce the spoken message. The supers should behave like motion graphics, not captions. Use dynamic typography, scaling, rotation, perspective, masking, tracking, and creative layouts. Vary the style throughout the video so each callout feels intentional and visually engaging. The text must never cover the speaker's face. Place each super in open areas of the frame, or layer it behind the speaker's body so the person partially occludes the text — as if the words physically exist in the room behind them. The text should integrate naturally with the composition.
+Do not add traditional subtitles. Instead, create bold, high-energy kinetic supers that visually reinforce the spoken message. The supers should behave like motion graphics, not captions. Use dynamic typography, scaling, rotation, perspective, masking, tracking, and creative layouts. Vary the style throughout the video so each callout feels intentional and visually engaging. The text must never cover the speaker's face. Place each super in open areas of the frame, or layer it behind the speaker's body so the person partially occludes the text — as if the words physically exist in the room behind them. Keep all on-screen text inside the central band of the frame, with a clear empty margin at the top, a wider one at the bottom and one at the right edge, so that no text touches or crosses a frame edge. The text should integrate naturally with the composition.
 
 Camera movement should be extremely fast. Each transition should take only a split second, rapidly snapping to the new viewpoint before immediately locking into a perfectly stable frame. The camera must visibly travel to each new position — a fast, motion-blurred whip move with a speed-ramp feel — never an editing cut and never an invisible instant jump between angles. Do not create long continuous camera moves, floating movement, or handheld motion. Every move should feel like a fast cinematic reposition followed by a freeze.
 
